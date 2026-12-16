@@ -348,18 +348,7 @@ if (!item) {
   w2.font = Font.systemFont(14);
   w2.lineLimit = 1;
 } else {
-  // Home Screen (Small / Medium)
-  const topRow = widget.addStack();
-  topRow.layoutHorizontally();
-  topRow.addSpacer();
-  const speakStack = topRow.addStack();
-  speakStack.setPadding(4, 8, 4, 8);
-  speakStack.cornerRadius = 10;
-  speakStack.backgroundColor = new Color(theme.text, 0.08);
-  speakStack.url = BASE_URL + "/?speakWord=" + item.id;
-  const spk = speakStack.addText("🔊");
-  spk.font = Font.systemFont(15);
-
+  // Home Screen (Small / Medium) - 2 dòng tối giản
   widget.addSpacer();
 
   const wordTxt = widget.addText(item.word);
