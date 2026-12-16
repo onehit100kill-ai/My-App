@@ -52,6 +52,9 @@
       <button class="header-tool-btn" id="btn-mode-delete" title="Bật/Tắt chế độ xóa">
         <span class="btn-icon">🗑️</span><span class="btn-label mobile-hidden"> Xóa</span>
       </button>
+      <button class="header-tool-btn" id="btn-open-widget" title="Cài đặt Widget trên Màn hình chính & Màn hình khóa iPhone">
+        <span class="btn-icon">📱</span><span class="btn-label mobile-hidden"> Widget</span>
+      </button>
       <button class="header-tool-btn" id="btn-open-settings" title="Cài đặt số lần ôn tập (Điền từ & Chọn nghĩa)">
         <span class="btn-icon">⚙️</span><span class="btn-label mobile-hidden"> Cài đặt</span>
       </button>
@@ -498,8 +501,8 @@
           <div class="study-progress-bar-wrap" style="flex: 1; height: 10px; margin: 0;">
             <div class="study-progress-fill" id="study-progress-fill"></div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-study-reading-passage"
-            style="display: none; padding: 4px 10px; font-size: 0.85rem; white-space: nowrap;">📖 Bài đọc</button>
+          <!-- [AI DISABLED] <button type="button" class="btn btn-secondary btn-sm" id="btn-study-reading-passage"
+            style="display: none; padding: 4px 10px; font-size: 0.85rem; white-space: nowrap;">📖 Bài đọc</button> -->
           <button type="button" class="icon-btn-mini" id="btn-close-study-room" title="Rời phòng học">✕</button>
         </div>
       </div>
@@ -622,9 +625,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: BÀI ĐỌC THEO NGỮ CẢNH (AI)                                     -->
-  <!-- ===================================================================== -->
+  <!-- [AI DISABLED] MODAL: BÀI ĐỌC THEO NGỮ CẢNH (AI)
   <div class="modal-backdrop" id="modal-study-reading">
     <div class="modal-card" style="max-width: 620px; width: 92%;">
       <div class="modal-header">
@@ -634,7 +635,6 @@
       <div class="modal-body" style="padding: 20px; position: relative;">
         <div id="study-reading-content" class="reading-passage-text"
           style="font-size: 1.05rem; line-height: 1.85; color: var(--text-primary); margin-bottom: 20px; word-break: break-word;">
-          <!-- Nội dung bài đọc từ AI -->
         </div>
         <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;">
           💡 <i>Bấm vào bất kỳ từ vựng nào trong bài để xem nghĩa & nghe phát âm.</i>
@@ -645,7 +645,6 @@
             hiểu</button>
         </div>
 
-        <!-- Tooltip tra từ nổi trong bài đọc -->
         <div id="reading-word-popup" class="reading-word-popup" style="display: none;">
           <div class="reading-popup-header"
             style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
@@ -662,6 +661,7 @@
       </div>
     </div>
   </div>
+  -->
 
   <!-- ===================================================================== -->
   <!-- MODAL: CÀI ĐẶT SỐ LẦN ÔN TẬP (ĐIỀN TỪ & CHỌN NGHĨA)                  -->
@@ -739,7 +739,7 @@
             </div>
           </div>
 
-          <!-- Chế độ 4: Câu điền từ AI -->
+          <!-- [AI DISABLED] Chế độ 4: Câu điền từ AI
           <div class="settings-option-item">
             <div class="settings-option-info">
               <div class="settings-option-title">🤖 Câu điền từ AI</div>
@@ -751,6 +751,7 @@
               <button type="button" class="stepper-btn" id="btn-inc-ai" title="Tăng">+</button>
             </div>
           </div>
+          -->
         </div>
       </div>
 
@@ -893,7 +894,7 @@
             </div>
           </div>
 
-          <!-- Chế độ 4: Câu điền từ AI (Chuyên sâu) -->
+          <!-- [AI DISABLED] Chế độ 4: Câu điền từ AI (Chuyên sâu)
           <div class="settings-option-item">
             <div class="settings-option-info">
               <div class="settings-option-title">🤖 Câu điền từ AI (Chuyên sâu)</div>
@@ -905,6 +906,7 @@
               <button type="button" class="stepper-btn" id="btn-inc-ai-int" title="Tăng">+</button>
             </div>
           </div>
+          -->
         </div>
       </div>
 
@@ -1270,6 +1272,7 @@
                   <span>3. Nghe điền từ</span>
                   <input type="checkbox" id="farm-setting-crops-listening" checked>
                 </label>
+                <!-- [AI DISABLED]
                 <label class="farm-toggle-item">
                   <div>
                     <span>4. Câu điền từ AI</span>
@@ -1279,6 +1282,7 @@
                   </div>
                   <input type="checkbox" id="farm-setting-crops-ai" checked>
                 </label>
+                -->
                 <label class="farm-toggle-item farm-toggle-random">
                   <div>
                     <span style="font-weight: 700; color: #fde047;">🎲 Ngẫu nhiên loại câu hỏi</span>
@@ -1309,6 +1313,7 @@
                   <span>3. Nghe điền từ</span>
                   <input type="checkbox" id="farm-setting-orchard-listening" checked>
                 </label>
+                <!-- [AI DISABLED]
                 <label class="farm-toggle-item">
                   <div>
                     <span>4. Câu điền từ AI</span>
@@ -1318,6 +1323,7 @@
                   </div>
                   <input type="checkbox" id="farm-setting-orchard-ai" checked>
                 </label>
+                -->
                 <label class="farm-toggle-item farm-toggle-random">
                   <div>
                     <span style="font-weight: 700; color: #fde047;">🎲 Ngẫu nhiên loại câu hỏi</span>
@@ -1348,6 +1354,7 @@
                   <span>3. Nghe điền từ</span>
                   <input type="checkbox" id="farm-setting-poultry-listening" checked>
                 </label>
+                <!-- [AI DISABLED]
                 <label class="farm-toggle-item">
                   <div>
                     <span>4. Câu điền từ AI</span>
@@ -1357,6 +1364,7 @@
                   </div>
                   <input type="checkbox" id="farm-setting-poultry-ai" checked>
                 </label>
+                -->
                 <label class="farm-toggle-item farm-toggle-random">
                   <div>
                     <span style="font-weight: 700; color: #fde047;">🎲 Ngẫu nhiên loại câu hỏi</span>
@@ -1613,12 +1621,106 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL: CÀI ĐẶT WIDGET IPHONE (LỌC TỪ, CÁCH HỌC, MÀU MEMSY)           -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="modal-widget-settings">
+    <div class="modal-card modal-settings-card" style="max-width: 520px; width: 94%;">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ Cài Đặt Widget</h2>
+        <button type="button" class="icon-btn-mini btn-close-modal" data-target="modal-widget-settings">✕</button>
+      </div>
+
+      <div class="modal-body" style="padding: 20px 24px; max-height: 75vh; overflow-y: auto;">
+        <!-- 1. Bộ lọc từ -->
+        <div style="margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+          <div style="font-size: 0.92rem; font-weight: 600; margin-bottom: 10px;">📚 Nguồn từ hiển thị trên Widget</div>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <label class="radio-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.92rem;">
+              <input type="radio" name="widget-filter" value="all"> Tất cả
+            </label>
+            <label class="radio-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.92rem;">
+              <input type="radio" name="widget-filter" value="unlearned" checked> Chưa thuộc
+            </label>
+            <label class="radio-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.92rem;">
+              <input type="radio" name="widget-filter" value="learned"> Đã thuộc
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Chọn cách học khi nhấn đúp vào thẻ -->
+        <div style="margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+          <div style="font-size: 0.92rem; font-weight: 600; margin-bottom: 10px;">🎯 Cách học khi nhấn đúp vào thẻ</div>
+          <div class="settings-group">
+            <div class="settings-option-item">
+              <div class="settings-option-info">
+                <div class="settings-option-title">🎧 Nghe viết</div>
+              </div>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" id="btn-dec-widget-listening" title="Giảm">−</button>
+                <input type="number" id="widget-setting-listening" class="stepper-input" min="0" max="10" value="1" readonly>
+                <button type="button" class="stepper-btn" id="btn-inc-widget-listening" title="Tăng">+</button>
+              </div>
+            </div>
+
+            <div class="settings-option-item">
+              <div class="settings-option-info">
+                <div class="settings-option-title">✍️ Điền từ</div>
+              </div>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" id="btn-dec-widget-typing" title="Giảm">−</button>
+                <input type="number" id="widget-setting-typing" class="stepper-input" min="0" max="10" value="1" readonly>
+                <button type="button" class="stepper-btn" id="btn-inc-widget-typing" title="Tăng">+</button>
+              </div>
+            </div>
+
+            <div class="settings-option-item">
+              <div class="settings-option-info">
+                <div class="settings-option-title">🎯 Chọn đáp án</div>
+              </div>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" id="btn-dec-widget-choice" title="Giảm">−</button>
+                <input type="number" id="widget-setting-choice" class="stepper-input" min="0" max="10" value="1" readonly>
+                <button type="button" class="stepper-btn" id="btn-inc-widget-choice" title="Tăng">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Chọn màu nền thẻ (Memsy) -->
+        <div style="margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+          <div style="font-size: 0.92rem; font-weight: 600; margin-bottom: 10px;">🎨 Màu nền thẻ (Memsy)</div>
+          <div id="widget-memsy-themes" class="widget-themes-grid">
+            <!-- Render dynamic swatches -->
+          </div>
+        </div>
+
+        <!-- 4. Cài đặt lên Màn hình chính & Màn hình khóa iPhone -->
+        <div class="widget-iphone-guide">
+          <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 6px;">📱 Thêm lên Màn hình chính & Màn hình khóa iPhone</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px;">
+            Dùng app <b>Scriptable</b> (miễn phí trên App Store) để gắn Widget 2 dòng (kèm nút loa & màu Memsy) trực tiếp ra Màn hình chính hoặc Màn hình khóa iPhone:
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-copy-scriptable" style="width: 100%; justify-content: center;">
+            📋 Copy Script iPhone (Scriptable)
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-close-modal" data-target="modal-widget-settings">Hủy</button>
+        <button type="button" class="btn btn-primary" id="btn-save-widget-settings">Lưu Cài Đặt</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
-  <script src="js/api.js?v=2"></script>
+  <script src="js/api.js?v=3"></script>
   <script src="js/treeview.js?v=2"></script>
   <script src="js/words.js?v=3"></script>
-  <script src="js/study.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/study.js?v=3"></script>
+  <script src="js/widget.js?v=1"></script>
+  <script src="js/app.js?v=3"></script>
   <script src="js/farm.js?v=1"></script>
   <script src="js/game-matching.js?v=5"></script>
 

@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { keyPool, generateSentenceWithGroq, generateAiLesson } = require('../services/aiService');
+const { GameState } = require('../models');
 const { 
   keyPool, 
   generateSentenceWithGroq, 
@@ -118,6 +120,7 @@ router.post('/generate', async (req, res) => {
     // 1. Nếu yêu cầu câu đơn lẻ (thường dùng trong Nông trại hoặc quiz 1 từ)
     if (type === 'sentence' || (words.length === 1 && type !== 'passage' && type !== 'both')) {
       const target = words[0];
+      const sentRes = await generateSentenceWithGroq(target.word, target.meaning);
       const cleanTarget = (target.word || '').trim();
 
       // Kiểm tra CSDL: Lấy ngẫu nhiên 1 trong 5 câu hỏi đã chuẩn bị sẵn
@@ -168,12 +171,22 @@ router.post('/generate', async (req, res) => {
       const chosen = fiveQuestions[Math.floor(Math.random() * fiveQuestions.length)];
       return res.json({
         success: true,
+        provider: sentRes.provider,
+        model: sentRes.model,
+        sentence: sentRes.sentence,
+        missingWord: sentRes.missingWord,
+        hint: sentRes.hint,
         provider: 'Groq',
         model: 'openai/gpt-oss-120b',
         sentence: chosen.sentence,
         missingWord: chosen.answer || cleanTarget,
         hint: chosen.hint || target.meaning,
         data: {
+          sentence: sentRes.sentence,
+          missingWord: sentRes.missingWord,
+          hint: sentRes.hint,
+          provider: sentRes.provider,
+          model: sentRes.model
           sentence: chosen.sentence,
           missingWord: chosen.answer || cleanTarget,
           hint: chosen.hint || target.meaning,
@@ -181,6 +194,10 @@ router.post('/generate', async (req, res) => {
         },
         sentences: [
           {
+            word: sentRes.missingWord,
+            sentence: sentRes.sentence,
+            answer: sentRes.missingWord,
+            hint: sentRes.hint
             word: chosen.answer || cleanTarget,
             sentence: chosen.sentence,
             answer: chosen.answer || cleanTarget,
@@ -257,6 +274,7 @@ router.post('/generate', async (req, res) => {
     }
 
     // Nếu cả Groq, Gemini và OpenRouter đều lỗi hoặc hết lượt -> HTTP 503
+    if (result.isHttpError) {
     if (result.isHttpError && preSavedSentences.length === 0) {
       return res.status(result.status || 503).json(result.payload);
     }
@@ -267,6 +285,7 @@ router.post('/generate', async (req, res) => {
         sentence: result.sentences[0].sentence,
         missingWord: result.sentences[0].answer || result.sentences[0].word,
         hint: result.sentences[0].hint || result.sentences[0].word,
+        provider: result.provider
         provider: result.provider || 'Database'
       };
       result.sentence = result.sentences[0].sentence;
@@ -292,12 +311,15 @@ router.post('/generate', async (req, res) => {
  */
 router.post('/sentence', async (req, res) => {
   try {
+    const word = req.body.word || (Array.isArray(req.body.words) ? req.body.words[0]?.word : '');
     const rawWord = req.body.word || (Array.isArray(req.body.words) ? req.body.words[0]?.word : '');
     const meaning = req.body.meaning || (Array.isArray(req.body.words) ? req.body.words[0]?.meaning : '');
+    if (!word) {
     const cleanWord = (rawWord || '').trim();
     if (!cleanWord) {
       return res.status(400).json({ success: false, message: 'Thiếu từ vựng' });
     }
+    const sentRes = await generateSentenceWithGroq(word, meaning);
 
     // 1. Kiểm tra trong CSDL: từ này đã có sẵn 5 câu hỏi chưa?
     const dbWord = await Word.findOne({ where: { word: cleanWord } });
@@ -342,6 +364,11 @@ router.post('/sentence', async (req, res) => {
     const chosen = generatedList[Math.floor(Math.random() * generatedList.length)];
     return res.json({
       success: true,
+      provider: sentRes.provider,
+      model: sentRes.model,
+      sentence: sentRes.sentence,
+      missingWord: sentRes.missingWord,
+      hint: sentRes.hint,
       provider: 'Groq AI (Saved to DB)',
       model: 'Groq LPU',
       sentence: chosen.sentence,
@@ -349,6 +376,10 @@ router.post('/sentence', async (req, res) => {
       hint: chosen.hint || meaning,
       totalQuestions: generatedList.length,
       data: {
+        sentence: sentRes.sentence,
+        missingWord: sentRes.missingWord,
+        hint: sentRes.hint,
+        provider: sentRes.provider
         sentence: chosen.sentence,
         missingWord: chosen.answer || cleanWord,
         hint: chosen.hint || meaning,

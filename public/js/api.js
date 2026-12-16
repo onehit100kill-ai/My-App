@@ -273,7 +273,7 @@ const api = {
     return await res.json();
   },
 
-  // === AI Service ===
+  /* === [AI DISABLED] ===
   async getAiStatus() {
     try {
       const res = await fetch(`${API_BASE}/ai/status`);
@@ -295,6 +295,7 @@ const api = {
   async generateAiSentence(word, meaning) {
     return await this.aiGenerate([{ word, meaning }], 'sentence');
   },
+  */
 
   // === Game State Cloud Sync (Đồng bộ mọi thiết bị) ===
   async getFarmCloudState(slot = 'default') {
@@ -352,6 +353,35 @@ const api = {
     } catch (e) {
       return { success: false, offline: true };
     }
+  },
+
+  // === Widget API ===
+  async getWidgetSettings() {
+    const res = await fetch(`${API_BASE}/widget/settings`);
+    return await res.json();
+  },
+
+  async saveWidgetSettings(settings) {
+    const res = await fetch(`${API_BASE}/widget/settings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(settings)
+    });
+    return await res.json();
+  },
+
+  async getWidgetWord(filter = null, excludeId = null) {
+    const params = new URLSearchParams();
+    if (filter) params.set('filter', filter);
+    if (excludeId) params.set('excludeId', excludeId);
+    const qs = params.toString();
+    const res = await fetch(`${API_BASE}/widget/word${qs ? '?' + qs : ''}`);
+    return await res.json();
+  },
+
+  async getWidgetWordById(id) {
+    const res = await fetch(`${API_BASE}/widget/word/${encodeURIComponent(id)}`);
+    return await res.json();
   }
 };
 

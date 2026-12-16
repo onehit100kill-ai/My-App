@@ -26,16 +26,16 @@ class StudyManager {
     this.aiData = null; // Dữ liệu câu & bài đọc AI tải từ backend
     this._aiLoading = false; // Trạng thái đang tải câu hỏi AI từ backend
 
-    // Cài đặt số lần ôn tập theo 3 loại (mặc định ai = 1)
+    // Cài đặt số lần ôn tập theo 3 loại ([AI DISABLED])
     this.studySettings = {
-      all: { listening: 0, typing: 1, choice: 1, ai: 1 },
-      unlearned: { listening: 1, typing: 1, choice: 1, ai: 1 },
-      learned: { listening: 0, typing: 1, choice: 1, ai: 1 }
+      all: { listening: 0, typing: 1, choice: 1 /*, ai: 1*/ },
+      unlearned: { listening: 1, typing: 1, choice: 1 /*, ai: 1*/ },
+      learned: { listening: 0, typing: 1, choice: 1 /*, ai: 1*/ }
     };
     this.currentStudyProfile = 'all'; // Profile đang dùng cho phiên học
     this.currentConfigProfile = 'all'; // Profile đang được chọn để chỉnh sửa trong Cài đặt
 
-    this.intensiveSettings = { listening: 1, typing: 1, choice: 1, ai: 1 };
+    this.intensiveSettings = { listening: 1, typing: 1, choice: 1 /*, ai: 1*/ };
 
     this.loadSettings();
     this.bindEvents();
@@ -106,13 +106,13 @@ class StudyManager {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed.all) {
-          this.studySettings.all = Object.assign({ ai: 1 }, parsed.all);
+          this.studySettings.all = Object.assign({ ai: 0 }, parsed.all, { ai: 0 });
         }
         if (parsed.unlearned) {
-          this.studySettings.unlearned = Object.assign({ ai: 1 }, parsed.unlearned);
+          this.studySettings.unlearned = Object.assign({ ai: 0 }, parsed.unlearned, { ai: 0 });
         }
         if (parsed.learned) {
-          this.studySettings.learned = Object.assign({ ai: 1 }, parsed.learned);
+          this.studySettings.learned = Object.assign({ ai: 0 }, parsed.learned, { ai: 0 });
         }
       }
       
@@ -130,7 +130,7 @@ class StudyManager {
       // Lấy cài đặt chuyên sâu
       const rawInt = localStorage.getItem('intensive_study_settings');
       if (rawInt) {
-        this.intensiveSettings = Object.assign({ ai: 1 }, JSON.parse(rawInt));
+        this.intensiveSettings = Object.assign({ ai: 0 }, JSON.parse(rawInt), { ai: 0 });
       }
 
     } catch (e) {
@@ -142,9 +142,10 @@ class StudyManager {
     const listeningVal = parseInt(document.getElementById('setting-target-listening')?.value || 0, 10);
     const typingVal = parseInt(document.getElementById('setting-target-typing')?.value || 0, 10);
     const choiceVal = parseInt(document.getElementById('setting-target-choice')?.value || 0, 10);
-    const aiVal = parseInt(document.getElementById('setting-target-ai')?.value || 0, 10);
+    // const aiVal = parseInt(document.getElementById('setting-target-ai')?.value || 0, 10); // [AI DISABLED]
+    const aiVal = 0;
     
-    if (listeningVal === 0 && typingVal === 0 && choiceVal === 0 && aiVal === 0) {
+    if (listeningVal === 0 && typingVal === 0 && choiceVal === 0) {
       if (window.showToast) window.showToast('Lỗi: Cần có ít nhất 1 phương pháp học > 0');
       return false; // Validation failed
     }
@@ -195,9 +196,10 @@ class StudyManager {
     const listeningVal = parseInt(document.getElementById('setting-target-listening-int')?.value || 0, 10);
     const typingVal = parseInt(document.getElementById('setting-target-typing-int')?.value || 0, 10);
     const choiceVal = parseInt(document.getElementById('setting-target-choice-int')?.value || 0, 10);
-    const aiVal = parseInt(document.getElementById('setting-target-ai-int')?.value || 0, 10);
+    // const aiVal = parseInt(document.getElementById('setting-target-ai-int')?.value || 0, 10); // [AI DISABLED]
+    const aiVal = 0;
     
-    if (listeningVal === 0 && typingVal === 0 && choiceVal === 0 && aiVal === 0) {
+    if (listeningVal === 0 && typingVal === 0 && choiceVal === 0) {
       if (window.showToast) window.showToast('Lỗi: Cần có ít nhất 1 phương pháp học > 0');
       return false;
     }
@@ -870,6 +872,25 @@ class StudyManager {
     }
   }
 
+  // Học chỉ 1 từ duy nhất (khi nhấn đúp vào thẻ Widget)
+  startSingleWordStudy(wordObj, studyModes = null) {
+    if (!wordObj) return;
+    const modes = studyModes || { listening: 1, typing: 1, choice: 1 };
+    const listening = Math.max(0, Math.min(10, parseInt(modes.listening ?? 1, 10) || 0));
+    const typing = Math.max(0, Math.min(10, parseInt(modes.typing ?? 1, 10) || 0));
+    const choice = Math.max(0, Math.min(10, parseInt(modes.choice ?? 1, 10) || 0));
+
+    this.studySettings.widget = {
+      listening,
+      typing,
+      choice: (listening === 0 && typing === 0 && choice === 0) ? 1 : choice,
+      ai: 0
+    };
+    this.currentStudyProfile = 'widget';
+    this.prepareFocusForMobile();
+    this.openStudyRoom([wordObj], `Widget: ${wordObj.word}`);
+  }
+
   // === 3. MỞ PHÒNG HỌC THEO QUY TẮC 4ENGLISH ===
   openStudyRoom(wordsList, scopeTitle) {
     this.words = wordsList;
@@ -881,7 +902,7 @@ class StudyManager {
     modal.classList.add('active');
     modal.style.opacity = '1'; // Phục hồi độ mờ
     this.saveSessionState();
-    this.loadAiDataForSession(wordsList);
+    // this.loadAiDataForSession(wordsList); // [AI DISABLED]
     this.nextQuizQuestion();
   }
 
@@ -901,8 +922,8 @@ class StudyManager {
     this.listeningQueue = conf.listening > 0 ? this.shuffle([...this.words]) : [];
     this.typingQueue = conf.listening === 0 && conf.typing > 0 ? this.shuffle([...this.words]) : [];
     this.choiceQueue = conf.listening === 0 && conf.typing === 0 && conf.choice > 0 ? this.shuffle([...this.words]) : [];
-    const targetAi = conf.ai !== undefined ? conf.ai : 1;
-    this.aiQueue = conf.listening === 0 && conf.typing === 0 && conf.choice === 0 && targetAi > 0 ? this.shuffle([...this.words]) : [];
+    const targetAi = 0; // [AI DISABLED] conf.ai !== undefined ? conf.ai : 1;
+    this.aiQueue = [];
 
     this.currentPhase = null;
     this.setWaitingForTap(false);
@@ -922,7 +943,7 @@ class StudyManager {
   // Cập nhật thanh tiến độ theo số lần hoàn thành mục tiêu cài đặt
   updateProgressBar() {
     const conf = this.currentStudyProfile === 'intensive' ? this.intensiveSettings : this.studySettings[this.currentStudyProfile];
-    const targetAi = conf.ai !== undefined ? conf.ai : 1;
+    const targetAi = 0; // [AI DISABLED] conf.ai !== undefined ? conf.ai : 1;
     const totalTasks = this.words.length * ((conf.listening || 0) + (conf.typing || 0) + (conf.choice || 0) + targetAi);
     if (totalTasks === 0) return;
 
@@ -1000,8 +1021,8 @@ class StudyManager {
       return;
     }
 
-    // 4. Hàng đợi Câu điền từ AI
-    const targetAi = conf.ai !== undefined ? conf.ai : 1;
+    // 4. Hàng đợi Câu điền từ AI [AI DISABLED]
+    const targetAi = 0; // conf.ai !== undefined ? conf.ai : 1;
     if (this.aiQueue.length === 0 && targetAi > 0) {
       const pendingAi = this.words.filter(w => {
         const p = this.wordProgressMap.get(w.id);

@@ -3,7 +3,7 @@
  */
 
 // Toast thông báo thanh lịch
-window.showToast = function(message, duration = 2500) {
+window.showToast = function (message, duration = 2500) {
   let toast = document.getElementById('app-toast');
   if (!toast) {
     toast = document.createElement('div');
@@ -53,7 +53,7 @@ window.showToast = function(message, duration = 2500) {
 };
 
 // Hàm hiển thị hộp thoại xác nhận xóa chuẩn iOS (Bấm Đồng ý là xóa luôn)
-window.showConfirmDialog = function({
+window.showConfirmDialog = function ({
   title = 'Xác nhận xóa',
   message = 'Bạn có chắc chắn muốn xóa mục này không? Thao tác này không thể hoàn tác.',
   confirmText = 'Đồng ý Xóa',
@@ -202,7 +202,36 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Kiểm tra nếu có phiên học dở dang trước đó khi vào lại ứng dụng
-  if (window.studyManager) {
+  const urlParams = new URLSearchParams(window.location.search);
+  const studyWordId = urlParams.get('studyWord');
+  const speakWordId = urlParams.get('speakWord');
+  const openWidgetParam = urlParams.get('widget');
+
+  if (studyWordId && window.api && window.studyManager) {
+    try {
+      const res = await window.api.getWidgetWordById(studyWordId);
+      if (res?.success && res.data) {
+        const widgetSettings = window.widgetManager?.settings?.studyModes || { listening: 1, typing: 1, choice: 1 };
+        window.studyManager.startSingleWordStudy(res.data, widgetSettings);
+      }
+    } catch (e) {
+      console.warn('[DeepLink] Failed to open studyWord:', e);
+    }
+  } else if (speakWordId && window.api) {
+    try {
+      const res = await window.api.getWidgetWordById(speakWordId);
+      if (res?.success && res.data) {
+        if (window.wordManager?.speakWord) {
+          window.wordManager.speakWord(res.data.word, res.data.audioUrl);
+        }
+        if (window.showToast) {
+          window.showToast(`🔊 ${res.data.word} — ${res.data.meaning}`);
+        }
+      }
+    } catch (e) {
+      console.warn('[DeepLink] Failed to speakWord:', e);
+    }
+  } else if (window.studyManager) {
     window.studyManager.checkSavedSession();
   }
 
@@ -253,7 +282,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   globalSearchInput?.addEventListener('input', (e) => {
     const query = e.target.value.trim();
     clearTimeout(globalSearchTimeout);
-    
+
     if (!query) {
       globalSearchResults.innerHTML = '';
       return;
@@ -295,7 +324,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.treeViewManager.render();
       window.treeViewManager.selectDay(sectionId, dayId);
     }
-    
+
     globalSearchOverlay.classList.remove('active');
 
     setTimeout(() => {
@@ -317,7 +346,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ================= THEME TOGGLE =================
   const themeToggleBtn = document.getElementById('btn-theme-toggle');
   const themeIcon = document.getElementById('theme-icon');
-  
+
   const applyTheme = (theme) => {
     if (theme === 'light') {
       document.body.classList.add('light-theme');
@@ -346,7 +375,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const intensiveTbody = document.getElementById('intensive-tbody');
   const unlearnedTbody = document.getElementById('unlearned-tbody');
 
-  
+
   // Add All Intensive
   const btnAddAllIntensive = document.getElementById('btn-add-all-intensive');
   if (btnAddAllIntensive) {
@@ -356,7 +385,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const words = unlearnedRes.data || [];
         const filtered = words.filter(w => !w.isIntensive);
         if (filtered.length === 0) return window.showToast('Không có từ nào để thêm');
-        
+
         // Cần add tất cả - gọi API từng cái
         const confirmMsg = 'Thêm ' + filtered.length + ' từ vào chuyên sâu?';
         if (!confirm(confirmMsg)) return;
@@ -388,7 +417,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (words.length === 0) return window.showToast('Không có từ nào để xóa');
 
         if (!confirm('Bạn có chắc muốn xóa tất cả ' + words.length + ' từ khỏi chuyên sâu?')) return;
-        
+
         btnRemoveAllIntensive.disabled = true;
         btnRemoveAllIntensive.innerText = 'Đang xóa...';
         await Promise.all(words.map(w => window.api.toggleWordIntensive(w.id)));
@@ -421,7 +450,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       tab.classList.add('active');
       tab.style.color = 'var(--primary)';
       tab.style.borderBottomColor = 'var(--primary)';
-      
+
       const target = tab.getAttribute('data-tab');
       intensiveTabContents.forEach(content => {
         content.style.display = 'none';
@@ -430,7 +459,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  window.loadIntensiveData = async function() {
+  window.loadIntensiveData = async function () {
     try {
       const intensiveRes = await window.api.getIntensiveWords();
       const unlearnedRes = await window.api.getUnlearnedWords();

@@ -4,13 +4,14 @@ const path = require('path');
 require('dotenv').config();
 
 const { sequelize, Section, Day, Word, GameState } = require('./src/models');
-const { keyPool } = require('./src/services/aiService');
+// const { keyPool } = require('./src/services/aiService'); // [AI DISABLED]
 const sectionRoutes = require('./src/routes/sections');
 const dayRoutes = require('./src/routes/days');
 const wordRoutes = require('./src/routes/words');
 const dictionaryRoutes = require('./src/routes/dictionary');
-const aiRoutes = require('./src/routes/ai');
+// const aiRoutes = require('./src/routes/ai'); // [AI DISABLED]
 const gameRoutes = require('./src/routes/game');
+const widgetRoutes = require('./src/routes/widget');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,8 +27,9 @@ app.use('/api/sections', sectionRoutes);
 app.use('/api/days', dayRoutes);
 app.use('/api/words', wordRoutes);
 app.use('/api/dictionary', dictionaryRoutes);
-app.use('/api/ai', aiRoutes);
+// app.use('/api/ai', aiRoutes); // [AI DISABLED]
 app.use('/api/game', gameRoutes);
+app.use('/api/widget', widgetRoutes);
 
 // Phục vụ Single Page Application
 app.get('*', (req, res) => {
@@ -134,7 +136,7 @@ sequelize.sync().then(async () => {
   console.log('[Database] Kết nối và đồng bộ cấu trúc bảng thành công.');
   await ensureDatabaseSchema();
   await seedInitialData();
-  await keyPool.syncKeysFromDatabase(GameState);
+  // await keyPool.syncKeysFromDatabase(GameState); // [AI DISABLED]
 
   app.listen(PORT, () => {
     console.log(`\n==================================================`);

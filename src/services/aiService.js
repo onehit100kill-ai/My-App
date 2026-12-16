@@ -1024,6 +1024,7 @@ module.exports = {
   generateSentenceWithGroq,
   generateAiLesson,
   fallbackToGemini,
+  fallbackToOpenRouter
   fallbackToOpenRouter,
   validateGeneratedSentences,
   generateSentencesForWordBatch,
