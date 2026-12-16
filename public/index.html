@@ -1687,7 +1687,25 @@
           </div>
         </div>
 
-        <!-- 3. Chọn màu nền thẻ (Memsy) -->
+        <!-- 3. Chu kỳ tự động đổi từ theo thời gian -->
+        <div style="margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <div>
+              <div style="font-size: 0.92rem; font-weight: 600;">⏱️ Tự động đổi từ theo thời gian</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Độc lập từng thẻ khi nhấn, không trùng nhau</div>
+            </div>
+            <select id="widget-setting-refresh" class="form-input" style="width: auto; min-width: 130px; padding: 6px 10px;">
+              <option value="5">5 phút</option>
+              <option value="15">15 phút</option>
+              <option value="30" selected>30 phút</option>
+              <option value="60">1 giờ</option>
+              <option value="120">2 giờ</option>
+              <option value="0">Chỉ đổi khi nhấn</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Chọn màu nền thẻ (Memsy) -->
         <div style="margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
           <div style="font-size: 0.92rem; font-weight: 600; margin-bottom: 10px;">🎨 Màu nền thẻ (Memsy)</div>
           <div id="widget-memsy-themes" class="widget-themes-grid">

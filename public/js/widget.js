@@ -70,7 +70,8 @@ class WidgetManager {
         typing: 1,
         choice: 1
       },
-      themeId: 'classic-light'
+      themeId: 'classic-light',
+      refreshMinutes: 30
     };
 
     this.loadLocalSettings();
@@ -90,7 +91,8 @@ class WidgetManager {
             typing: parsed.studyModes?.typing ?? 1,
             choice: parsed.studyModes?.choice ?? 1
           },
-          themeId: parsed.themeId || 'classic-light'
+          themeId: parsed.themeId || 'classic-light',
+          refreshMinutes: parsed.refreshMinutes !== undefined ? parsed.refreshMinutes : 30
         };
       }
     } catch (e) {
@@ -223,6 +225,9 @@ class WidgetManager {
     if (tInput) tInput.value = this.settings.studyModes.typing ?? 1;
     if (cInput) cInput.value = this.settings.studyModes.choice ?? 1;
 
+    const refreshSelect = document.getElementById('widget-setting-refresh');
+    if (refreshSelect) refreshSelect.value = String(this.settings.refreshMinutes ?? 30);
+
     // Render Memsy color swatches
     this.renderThemeSwatches();
 
@@ -278,6 +283,8 @@ class WidgetManager {
       return;
     }
 
+    const refreshMinutes = parseInt(document.getElementById('widget-setting-refresh')?.value ?? 30, 10);
+
     this.settings = {
       filter,
       studyModes: {
@@ -285,7 +292,8 @@ class WidgetManager {
         typing: Math.max(0, Math.min(10, typing)),
         choice: Math.max(0, Math.min(10, choice))
       },
-      themeId: this._pendingThemeId || this.settings.themeId
+      themeId: this._pendingThemeId || this.settings.themeId,
+      refreshMinutes: isNaN(refreshMinutes) ? 30 : refreshMinutes
     };
 
     this.saveLocalSettings();
@@ -309,30 +317,30 @@ class WidgetManager {
     const baseUrl = window.location.origin;
     return `// VocabMaster iPhone Widget (Home Screen & Lock Screen) - Scriptable
 const BASE_URL = "${baseUrl}";
-const SLOT = args.widgetParameter ? String(args.widgetParameter).trim() : "";
+const SLOT = args.widgetParameter ? String(args.widgetParameter).trim() : "1";
 
 async function fetchWord(forceNext) {
-  let url = BASE_URL + "/api/widget/word";
-  const params = [];
-  if (forceNext || !SLOT) params.push("next=1");
-  if (SLOT) params.push("slot=" + encodeURIComponent(SLOT));
-  if (params.length > 0) url += "?" + params.join("&");
+  let url = BASE_URL + "/api/widget/word?slot=" + encodeURIComponent(SLOT);
+  if (forceNext) url += "&next=1";
 
   const req = new Request(url);
   req.timeoutInterval = 10;
   return await req.loadJSON();
 }
 
-// Khi nhấn vào thẻ ngoài màn hình -> đổi sang từ mới mà không mở web
+// Khi nhấn vào thẻ ngoài màn hình -> chỉ đổi từ của đúng thẻ (slot) này, không ảnh hưởng thẻ khác
 const forceNext = !config.runsInWidget;
 const res = await fetchWord(forceNext);
 const item = res.data;
 const theme = res.theme || { bg: "#F8F7F4", text: "#1A1A1E", subtext: "#6E6E73" };
+const refreshMinutes = res.settings?.refreshMinutes ?? 30;
 
 const widget = new ListWidget();
 widget.backgroundColor = new Color(theme.bg);
 widget.setPadding(14, 16, 14, 16);
-widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
+if (refreshMinutes > 0) {
+  widget.refreshAfterDate = new Date(Date.now() + refreshMinutes * 60 * 1000);
+}
 
 if (!item) {
   const emptyTxt = widget.addText("Không có từ");

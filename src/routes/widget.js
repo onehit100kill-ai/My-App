@@ -13,8 +13,10 @@ const DEFAULT_WIDGET_SETTINGS = {
     choice: 1
   },
   themeId: 'classic-light',
+  refreshMinutes: 30, // 0 = chỉ đổi khi nhấn
   currentWordId: null,
-  slotWordIds: {}
+  slotWordIds: {},
+  slotStates: {}
 };
 
 const MEMSY_THEMES = {
@@ -119,7 +121,7 @@ router.get('/settings', async (req, res) => {
 router.post('/settings', async (req, res) => {
   try {
     const current = await loadWidgetSettings();
-    const { filter, studyModes, themeId } = req.body || {};
+    const { filter, studyModes, themeId, refreshMinutes } = req.body || {};
 
     const nextSettings = {
       filter: ['all', 'unlearned', 'learned'].includes(filter) ? filter : current.filter,
@@ -129,7 +131,12 @@ router.post('/settings', async (req, res) => {
         choice: Math.max(0, Math.min(10, parseInt(studyModes?.choice ?? current.studyModes.choice, 10) || 0))
       },
       themeId: MEMSY_THEMES[themeId] ? themeId : current.themeId,
-      currentWordId: current.currentWordId ?? null
+      refreshMinutes: refreshMinutes !== undefined
+        ? Math.max(0, Math.min(1440, parseInt(refreshMinutes, 10) || 0))
+        : (current.refreshMinutes ?? 30),
+      currentWordId: current.currentWordId ?? null,
+      slotWordIds: current.slotWordIds || {},
+      slotStates: current.slotStates || {}
     };
 
     await saveWidgetSettingsRecord(nextSettings);
@@ -179,7 +186,7 @@ router.get('/word', async (req, res) => {
       ? req.query.filter
       : settings.filter;
     const forceNext = req.query.next === '1';
-    const slot = req.query.slot ? String(req.query.slot).trim() : '';
+    const slot = req.query.slot ? String(req.query.slot).trim() : '1';
     const excludeId = req.query.excludeId ? parseInt(req.query.excludeId, 10) : null;
 
     const where = {};
@@ -202,19 +209,25 @@ router.get('/word', async (req, res) => {
       });
     }
 
-    const slotMap = settings.slotWordIds || {};
-    const savedId = slot ? slotMap[slot] : settings.currentWordId;
+    const slotStates = { ...(settings.slotStates || {}) };
+    const slotState = slotStates[slot] || null;
+    const savedId = slotState?.wordId || (settings.slotWordIds && settings.slotWordIds[slot]) || null;
+    const refreshMinutes = settings.refreshMinutes !== undefined ? settings.refreshMinutes : 30;
+    const isExpired = refreshMinutes > 0 && slotState?.updatedAt
+      ? (Date.now() - slotState.updatedAt >= refreshMinutes * 60 * 1000)
+      : false;
 
     let picked = null;
-    if (!forceNext && !excludeId && savedId) {
+    if (!forceNext && !excludeId && !isExpired && savedId) {
       picked = words.find(w => w.id === savedId) || null;
     }
 
     if (!picked) {
       let pool = words;
-      const usedOtherIds = slot
-        ? Object.entries(slotMap).filter(([k]) => k !== slot).map(([, v]) => v)
-        : [];
+      const usedOtherIds = Object.entries(slotStates)
+        .filter(([k]) => k !== slot)
+        .map(([, v]) => v?.wordId)
+        .filter(Boolean);
       const avoidIds = new Set([excludeId, savedId, ...usedOtherIds].filter(Boolean));
       if (words.length > 1) {
         const filtered = words.filter(w => !avoidIds.has(w.id));
@@ -226,11 +239,10 @@ router.get('/word', async (req, res) => {
         }
       }
       picked = pool[Math.floor(Math.random() * pool.length)];
-      if (slot) {
-        settings.slotWordIds = { ...slotMap, [slot]: picked.id };
-      } else {
-        settings.currentWordId = picked.id;
-      }
+      slotStates[slot] = { wordId: picked.id, updatedAt: Date.now() };
+      settings.slotStates = slotStates;
+      settings.slotWordIds = { ...(settings.slotWordIds || {}), [slot]: picked.id };
+      if (slot === '1') settings.currentWordId = picked.id;
       await saveWidgetSettingsRecord(settings);
     }
 
