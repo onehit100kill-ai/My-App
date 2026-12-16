@@ -1529,6 +1529,11 @@ class StudyManager {
 
     // Phát nhạc chúc mừng "teo tèo teo téo teooo" vui nhộn khi giao diện xuất hiện
     this.playVictoryFanfare();
+
+    // Nếu học từ Widget -> tự động đổi sang từ mới cho Widget
+    if (this.currentStudyProfile === 'widget' && this.words.length > 0 && window.api?.advanceWidgetWord) {
+      window.api.advanceWidgetWord(this.words[0].id).catch(() => {});
+    }
     
     // Cập nhật DOM nhanh gọn bằng requestAnimationFrame để không giật lag
     requestAnimationFrame(() => {

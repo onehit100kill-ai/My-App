@@ -323,6 +323,7 @@ const theme = res.theme || { bg: "#F8F7F4", text: "#1A1A1E", subtext: "#6E6E73" 
 const widget = new ListWidget();
 widget.backgroundColor = new Color(theme.bg);
 widget.setPadding(14, 16, 14, 16);
+widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
 const isLockScreen = config.widgetFamily === "accessoryRectangular" || config.widgetFamily === "accessoryInline";
 

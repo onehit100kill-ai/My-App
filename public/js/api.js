@@ -382,6 +382,15 @@ const api = {
   async getWidgetWordById(id) {
     const res = await fetch(`${API_BASE}/widget/word/${encodeURIComponent(id)}`);
     return await res.json();
+  },
+
+  async advanceWidgetWord(excludeId = null) {
+    const res = await fetch(`${API_BASE}/widget/next`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ excludeId })
+    });
+    return await res.json();
   }
 };
 

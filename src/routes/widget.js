@@ -12,7 +12,8 @@ const DEFAULT_WIDGET_SETTINGS = {
     typing: 1,
     choice: 1
   },
-  themeId: 'classic-light'
+  themeId: 'classic-light',
+  currentWordId: null
 };
 
 const MEMSY_THEMES = {
@@ -86,6 +87,23 @@ async function loadWidgetSettings() {
   return { ...DEFAULT_WIDGET_SETTINGS, studyModes: { ...DEFAULT_WIDGET_SETTINGS.studyModes } };
 }
 
+async function saveWidgetSettingsRecord(nextSettings) {
+  const existing = await GameState.findOne({ where: { key: WIDGET_SETTINGS_KEY } });
+  if (existing) {
+    existing.data = JSON.stringify(nextSettings);
+    existing.clientUpdatedAt = Date.now();
+    await existing.save();
+  } else {
+    await GameState.create({
+      key: WIDGET_SETTINGS_KEY,
+      slot: 'default',
+      gameType: 'widget',
+      data: JSON.stringify(nextSettings),
+      clientUpdatedAt: Date.now()
+    });
+  }
+}
+
 // GET /api/widget/settings
 router.get('/settings', async (req, res) => {
   try {
@@ -109,23 +127,11 @@ router.post('/settings', async (req, res) => {
         typing: Math.max(0, Math.min(10, parseInt(studyModes?.typing ?? current.studyModes.typing, 10) || 0)),
         choice: Math.max(0, Math.min(10, parseInt(studyModes?.choice ?? current.studyModes.choice, 10) || 0))
       },
-      themeId: MEMSY_THEMES[themeId] ? themeId : current.themeId
+      themeId: MEMSY_THEMES[themeId] ? themeId : current.themeId,
+      currentWordId: current.currentWordId ?? null
     };
 
-    const existing = await GameState.findOne({ where: { key: WIDGET_SETTINGS_KEY } });
-    if (existing) {
-      existing.data = JSON.stringify(nextSettings);
-      existing.clientUpdatedAt = Date.now();
-      await existing.save();
-    } else {
-      await GameState.create({
-        key: WIDGET_SETTINGS_KEY,
-        slot: 'default',
-        gameType: 'widget',
-        data: JSON.stringify(nextSettings),
-        clientUpdatedAt: Date.now()
-      });
-    }
+    await saveWidgetSettingsRecord(nextSettings);
 
     res.json({ success: true, data: nextSettings });
   } catch (error) {
@@ -133,13 +139,45 @@ router.post('/settings', async (req, res) => {
   }
 });
 
-// GET /api/widget/word - Lấy 1 từ ngẫu nhiên cho Widget (và kèm theme cho iPhone Scriptable)
+// Helper: chọn và lưu từ tiếp theo cho Widget
+async function pickAndSaveWidgetWord(settings, filter, excludeId = null) {
+  const where = {};
+  if (filter === 'learned') where.isLearned = true;
+  else if (filter === 'unlearned') where.isLearned = false;
+
+  const words = await Word.findAll({
+    where,
+    attributes: ['id', 'word', 'ipa', 'meaning', 'example', 'audioUrl', 'isLearned'],
+    order: [['id', 'ASC']]
+  });
+
+  if (words.length === 0) {
+    return { picked: null, totalCount: 0 };
+  }
+
+  let pool = words;
+  if (excludeId && words.length > 1) {
+    const filtered = words.filter(w => w.id !== excludeId);
+    if (filtered.length > 0) pool = filtered;
+  }
+
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  if (picked && picked.id !== settings.currentWordId) {
+    settings.currentWordId = picked.id;
+    await saveWidgetSettingsRecord(settings);
+  }
+
+  return { picked, totalCount: words.length };
+}
+
+// GET /api/widget/word - Lấy từ hiện tại trên Widget (hoặc chọn từ mới nếu chưa có)
 router.get('/word', async (req, res) => {
   try {
     const settings = await loadWidgetSettings();
     const filter = ['all', 'unlearned', 'learned'].includes(req.query.filter)
       ? req.query.filter
       : settings.filter;
+    const forceNext = req.query.next === '1';
     const excludeId = req.query.excludeId ? parseInt(req.query.excludeId, 10) : null;
 
     const where = {};
@@ -162,19 +200,46 @@ router.get('/word', async (req, res) => {
       });
     }
 
-    let pool = words;
-    if (excludeId && words.length > 1) {
-      const filtered = words.filter(w => w.id !== excludeId);
-      if (filtered.length > 0) pool = filtered;
+    let picked = null;
+    if (!forceNext && !excludeId && settings.currentWordId) {
+      picked = words.find(w => w.id === settings.currentWordId) || null;
     }
 
-    const picked = pool[Math.floor(Math.random() * pool.length)];
+    if (!picked) {
+      let pool = words;
+      const avoidId = excludeId || settings.currentWordId;
+      if (avoidId && words.length > 1) {
+        const filtered = words.filter(w => w.id !== avoidId);
+        if (filtered.length > 0) pool = filtered;
+      }
+      picked = pool[Math.floor(Math.random() * pool.length)];
+      settings.currentWordId = picked.id;
+      await saveWidgetSettingsRecord(settings);
+    }
 
     res.json({
       success: true,
       data: picked,
       totalCount: words.length,
       settings,
+      theme: MEMSY_THEMES[settings.themeId] || MEMSY_THEMES['classic-light']
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// POST /api/widget/next - Đổi sang từ khác sau khi học xong từ hiện tại
+router.post('/next', async (req, res) => {
+  try {
+    const settings = await loadWidgetSettings();
+    const excludeId = req.body?.excludeId ? parseInt(req.body.excludeId, 10) : settings.currentWordId;
+    const { picked, totalCount } = await pickAndSaveWidgetWord(settings, settings.filter, excludeId);
+
+    res.json({
+      success: true,
+      data: picked,
+      totalCount,
       theme: MEMSY_THEMES[settings.themeId] || MEMSY_THEMES['classic-light']
     });
   } catch (error) {
