@@ -13,7 +13,8 @@ const DEFAULT_WIDGET_SETTINGS = {
     choice: 1
   },
   themeId: 'classic-light',
-  currentWordId: null
+  currentWordId: null,
+  slotWordIds: {}
 };
 
 const MEMSY_THEMES = {
@@ -178,6 +179,7 @@ router.get('/word', async (req, res) => {
       ? req.query.filter
       : settings.filter;
     const forceNext = req.query.next === '1';
+    const slot = req.query.slot ? String(req.query.slot).trim() : '';
     const excludeId = req.query.excludeId ? parseInt(req.query.excludeId, 10) : null;
 
     const where = {};
@@ -200,20 +202,35 @@ router.get('/word', async (req, res) => {
       });
     }
 
+    const slotMap = settings.slotWordIds || {};
+    const savedId = slot ? slotMap[slot] : settings.currentWordId;
+
     let picked = null;
-    if (!forceNext && !excludeId && settings.currentWordId) {
-      picked = words.find(w => w.id === settings.currentWordId) || null;
+    if (!forceNext && !excludeId && savedId) {
+      picked = words.find(w => w.id === savedId) || null;
     }
 
     if (!picked) {
       let pool = words;
-      const avoidId = excludeId || settings.currentWordId;
-      if (avoidId && words.length > 1) {
-        const filtered = words.filter(w => w.id !== avoidId);
-        if (filtered.length > 0) pool = filtered;
+      const usedOtherIds = slot
+        ? Object.entries(slotMap).filter(([k]) => k !== slot).map(([, v]) => v)
+        : [];
+      const avoidIds = new Set([excludeId, savedId, ...usedOtherIds].filter(Boolean));
+      if (words.length > 1) {
+        const filtered = words.filter(w => !avoidIds.has(w.id));
+        if (filtered.length > 0) {
+          pool = filtered;
+        } else if (savedId) {
+          const notSame = words.filter(w => w.id !== savedId);
+          if (notSame.length > 0) pool = notSame;
+        }
       }
       picked = pool[Math.floor(Math.random() * pool.length)];
-      settings.currentWordId = picked.id;
+      if (slot) {
+        settings.slotWordIds = { ...slotMap, [slot]: picked.id };
+      } else {
+        settings.currentWordId = picked.id;
+      }
       await saveWidgetSettingsRecord(settings);
     }
 

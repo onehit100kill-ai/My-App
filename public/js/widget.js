@@ -309,14 +309,23 @@ class WidgetManager {
     const baseUrl = window.location.origin;
     return `// VocabMaster iPhone Widget (Home Screen & Lock Screen) - Scriptable
 const BASE_URL = "${baseUrl}";
+const SLOT = args.widgetParameter ? String(args.widgetParameter).trim() : "";
 
-async function fetchWord() {
-  const req = new Request(BASE_URL + "/api/widget/word");
+async function fetchWord(forceNext) {
+  let url = BASE_URL + "/api/widget/word";
+  const params = [];
+  if (forceNext || !SLOT) params.push("next=1");
+  if (SLOT) params.push("slot=" + encodeURIComponent(SLOT));
+  if (params.length > 0) url += "?" + params.join("&");
+
+  const req = new Request(url);
   req.timeoutInterval = 10;
   return await req.loadJSON();
 }
 
-const res = await fetchWord();
+// Khi nhấn vào thẻ ngoài màn hình -> đổi sang từ mới mà không mở web
+const forceNext = !config.runsInWidget;
+const res = await fetchWord(forceNext);
 const item = res.data;
 const theme = res.theme || { bg: "#F8F7F4", text: "#1A1A1E", subtext: "#6E6E73" };
 
@@ -325,14 +334,11 @@ widget.backgroundColor = new Color(theme.bg);
 widget.setPadding(14, 16, 14, 16);
 widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
-const isLockScreen = config.widgetFamily === "accessoryRectangular" || config.widgetFamily === "accessoryInline";
-
 if (!item) {
   const emptyTxt = widget.addText("Không có từ");
   emptyTxt.textColor = new Color(theme.text);
 } else if (config.widgetFamily === "accessoryInline") {
   widget.addText(item.word + " — " + item.meaning);
-  widget.url = BASE_URL + "/?studyWord=" + item.id;
 } else if (config.widgetFamily === "accessoryRectangular") {
   const w1 = widget.addText(item.word);
   w1.font = Font.boldSystemFont(19);
@@ -341,7 +347,6 @@ if (!item) {
   const w2 = widget.addText(item.meaning);
   w2.font = Font.systemFont(14);
   w2.lineLimit = 1;
-  widget.url = BASE_URL + "/?studyWord=" + item.id;
 } else {
   // Home Screen (Small / Medium)
   const topRow = widget.addStack();
@@ -371,13 +376,11 @@ if (!item) {
   meanTxt.lineLimit = 2;
 
   widget.addSpacer();
-  widget.url = BASE_URL + "/?studyWord=" + item.id;
 }
 
-if (config.runsInWidget) {
-  Script.setWidget(widget);
-} else {
-  await widget.presentSmall();
+Script.setWidget(widget);
+if (!config.runsInWidget) {
+  App.close();
 }
 Script.complete();`;
   }
