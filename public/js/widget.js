@@ -334,10 +334,11 @@ if (!item) {
   widget.url = BASE_URL + "/?studyWord=" + item.id;
 } else if (config.widgetFamily === "accessoryRectangular") {
   const w1 = widget.addText(item.word);
-  w1.font = Font.boldSystemFont(16);
+  w1.font = Font.boldSystemFont(19);
   w1.lineLimit = 1;
+  w1.minimumScaleFactor = 0.65;
   const w2 = widget.addText(item.meaning);
-  w2.font = Font.systemFont(12);
+  w2.font = Font.systemFont(14);
   w2.lineLimit = 1;
   widget.url = BASE_URL + "/?studyWord=" + item.id;
 } else {
@@ -351,20 +352,20 @@ if (!item) {
   speakStack.backgroundColor = new Color(theme.text, 0.08);
   speakStack.url = BASE_URL + "/?speakWord=" + item.id;
   const spk = speakStack.addText("🔊");
-  spk.font = Font.systemFont(13);
+  spk.font = Font.systemFont(15);
 
   widget.addSpacer();
 
   const wordTxt = widget.addText(item.word);
-  wordTxt.font = Font.boldSystemFont(22);
+  wordTxt.font = Font.boldSystemFont(28);
   wordTxt.textColor = new Color(theme.text);
   wordTxt.lineLimit = 1;
-  wordTxt.minimumScaleFactor = 0.65;
+  wordTxt.minimumScaleFactor = 0.6;
 
   widget.addSpacer(4);
 
   const meanTxt = widget.addText(item.meaning);
-  meanTxt.font = Font.mediumSystemFont(13);
+  meanTxt.font = Font.mediumSystemFont(15);
   meanTxt.textColor = new Color(theme.subtext);
   meanTxt.lineLimit = 2;
 
